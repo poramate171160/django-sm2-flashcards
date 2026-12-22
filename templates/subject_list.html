@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}รายการวิชา{% endblock %}
+
+{% block content %}
+<h1>📚 วิชาทั้งหมด</h1>
+
+{% if subjects %}
+    {% for subject in subjects %}
+    <div class="card">
+        <a href="{% url 'deck_list' subject.id %}">📁 {{ subject.name }}</a>
+        <p>คลิกเพื่อดูชุดการ์ดในวิชานี้</p>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty">
+        <h3>ยังไม่มีวิชา</h3>
+        <p>ไปที่ <a href="/admin" style="color: #667eea;">หน้าผู้ดูแลระบบ</a> เพื่อเพิ่มวิชาแรกกันเลย!</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}สมัครสมาชิก - Flashcards{% endblock %}
+
+{% block content %}
+<style>
+    .auth-form {
+        max-width: 450px;
+        margin: 40px auto;
+        padding: 30px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .auth-form h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #333;
+    }
+    .auth-form label {
+        display: block;
+        margin: 15px 0 5px;
+        font-weight: 500;
+        color: #444;
+    }
+    .auth-form input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+    .auth-form input:focus {
+        outline: none;
+        border-color: #6c5ce7;
+    }
+    .help-text {
+        font-size: 13px;
+        color: #666;
+        margin: 5px 0;
+        line-height: 1.6;
+    }
+    .error {
+        color: #e74c3c;
+        font-size: 13px;
+        margin: 5px 0;
+    }
+    .auth-form button {
+        width: 100%;
+        padding: 12px;
+        background: #6c5ce7;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        margin-top: 20px;
+        cursor: pointer;
+    }
+    .auth-form button:hover {
+        background: #5b4cdb;
+    }
+    .auth-form p {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+    }
+</style>
+
+<div class="auth-form">
+    <h2>📝 สมัครสมาชิก</h2>
+    <form method="POST">
+        {% csrf_token %}
+        
+        <label for="id_username">ชื่อผู้ใช้:</label>
+        <input type="text" name="username" id="id_username" required maxlength="150">
+        <p class="help-text">จำเป็น ต้องไม่เกิน 150 ตัวอักษร ใช้ได้เฉพาะตัวอักษร ตัวเลข และ @/./+/-/_ เท่านั้น</p>
+        {% if form.username.errors %}
+            {% for error in form.username.errors %}
+                <p class="error">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <label for="id_password1">รหัสผ่าน:</label>
+        <input type="password" name="password1" id="id_password1" required>
+        <p class="help-text">
+            • รหัสผ่านต้องไม่คล้ายกับข้อมูลส่วนตัวของคุณมากเกินไป<br>
+            • ต้องมีความยาวอย่างน้อย 8 ตัวอักษร<br>
+            • ต้องไม่ใช่รหัสผ่านที่ใช้กันทั่วไป<br>
+            • ต้องไม่เป็นตัวเลขทั้งหมด
+        </p>
+        {% if form.password1.errors %}
+            {% for error in form.password1.errors %}
+                <p class="error">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <label for="id_password2">ยืนยันรหัสผ่าน:</label>
+        <input type="password" name="password2" id="id_password2" required>
+        <p class="help-text">ใส่รหัสผ่านอีกครั้งเพื่อยืนยัน</p>
+        {% if form.password2.errors %}
+            {% for error in form.password2.errors %}
+                <p class="error">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <button type="submit">สมัครสมาชิก</button>
+    </form>
+    <p>มีบัญชีอยู่แล้ว? <a href="{% url 'accounts:login' %}">เข้าสู่ระบบ</a></p>
+</div>
+{% endblock %}

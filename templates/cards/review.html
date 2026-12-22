@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}ทบทวน: {{ deck.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .review-container { max-width: 650px; margin: 0 auto; padding: 30px 20px; }
+    .progress { text-align: center; margin-bottom: 20px; color: #636e72; font-size: 16px; }
+    
+    .question-card { background: #fff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+    .question-text { font-size: 20px; color: #2d3436; line-height: 1.6; margin-bottom: 25px; font-weight: 500; min-height: 60px; }
+    
+    .option { padding: 14px 18px; border: 2px solid #dfe6e9; border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; font-size: 16px; }
+    .option:hover { border-color: #6c5ce7; background: #f8f9ff; }
+    .option.selected { border-color: #6c5ce7; background: rgba(108, 92, 231, 0.1); }
+    .option.correct { border-color: #00b894; background: rgba(0, 184, 148, 0.1); color: #00b894; }
+    .option.wrong { border-color: #e17055; background: rgba(225, 112, 85, 0.1); color: #e17055; }
+    .option.disabled { cursor: default; pointer-events: none; }
+    
+    .btn-submit { width: 100%; padding: 14px; background: #6c5ce7; color: white; border: none; border-radius: 8px; font-size: 16px; margin-top: 10px; cursor: pointer; }
+    .btn-submit:disabled { background: #b2bec3; cursor: not-allowed; }
+    
+    .feedback { padding: 20px; border-radius: 8px; margin-top: 20px; display: none; }
+    .feedback.show { display: block; }
+    .feedback.correct-bg { background: rgba(0, 184, 148, 0.1); border: 2px solid #00b894; }
+    .feedback.wrong-bg { background: rgba(225, 112, 85, 0.1); border: 2px solid #e17055; }
+    .feedback h4 { margin: 0 0 10px; font-size: 18px; }
+    .feedback.correct-bg h4 { color: #00b894; }
+    .feedback.wrong-bg h4 { color: #e17055; }
+    
+    .rating-section { margin-top: 20px; display: none; }
+    .rating-section.show { display: block; }
+    .rating-title { font-size: 15px; color: #2d3436; margin-bottom: 10px; }
+    .rating-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .rating-btn { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .rating-btn:hover { transform: scale(1.05); }
+    .rating-3 { background: #74b9ff; color: white; }
+    .rating-4 { background: #00b894; color: white; }
+    .rating-5 { background: #00b894; color: white; }
+    
+    .next-btn { margin-top: 20px; width: 100%; padding: 12px; background: #b2bec3; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; display: none; }
+    .next-btn.show { display: block; }
+    
+    .complete { text-align: center; padding: 60px 20px; display: none; }
+    .complete.show { display: block; }
+    .complete h2 { color: #00b894; margin-bottom: 15px; }
+    .back-link { display: inline-block; margin-top: 20px; padding: 10px 25px; background: #6c5ce7; color: white; text-decoration: none; border-radius: 6px; }
+</style>
+
+<div class="review-container">
+    <div class="progress">
+        ข้อที่ <span id="current-num">1</span> จาก {{ total }}
+    </div>
+
+    <div id="review-area">
+        <div class="question-card">
+            <div class="question-text" id="question-text">กำลังโหลด...</div>
+            
+            <div id="options-container">
+                <div class="option" data-opt="A" onclick="selectOption('A')">
+                    ก. <span id="opt-a"></span>
+                </div>
+                <div class="option" data-opt="B" onclick="selectOption('B')">
+                    ข. <span id="opt-b"></span>
+                </div>
+                <div class="option" data-opt="C" onclick="selectOption('C')">
+                    ค. <span id="opt-c"></span>
+                </div>
+                <div class="option" data-opt="D" onclick="selectOption('D')">
+                    ง. <span id="opt-d"></span>
+                </div>
+            </div>
+            
+            <button class="btn-submit" id="submit-btn" onclick="submitAnswer()" disabled>ตรวจคำตอบ</button>
+            
+            <div class="feedback" id="feedback-box">
+                <h4 id="feedback-title"></h4>
+                <p id="feedback-text"></p>
+            </div>
+            
+            <div class="rating-section" id="rating-area">
+                <p class="rating-title">ให้คะแนนความจำ:</p>
+                <div class="rating-buttons">
+                    <button class="rating-btn rating-3" onclick="goNext(3)">3 จำได้ยาก</button>
+                    <button class="rating-btn rating-4" onclick="goNext(4)">4 จำได้ปกติ</button>
+                    <button class="rating-btn rating-5" onclick="goNext(5)">5 จำได้ดีมาก</button>
+                </div>
+            </div>
+            
+            <button class="next-btn" id="next-btn" onclick="goNext(0)">ข้อถัดไป →</button>
+        </div>
+    </div>
+
+    <div class="complete" id="complete">
+        <h2>🎉 ทบทวนเสร็จสิ้น!</h2>
+        <p>ทำได้ดีมากครับ</p>
+        <a href="{% url 'review_list' %}" class="back-link">← กลับไปหน้าหลัก</a>
+    </div>
+</div>
+
+<script>
+    const cardsData = JSON.parse('{{ cards_json|escapejs }}');
+    console.log('📋 ข้อมูล:', cardsData);
+    console.log('📋 จำนวนข้อ:', cardsData.length);
+
+    let currentIndex = 0;
+    let selectedAnswer = null;
+    let isAnswered = false;
+
+    function loadQuestion() {
+        if (!cardsData || cardsData.length === 0 || currentIndex >= cardsData.length) {
+            document.getElementById('review-area').style.display = 'none';
+            document.getElementById('complete').classList.add('show');
+            return;
+        }
+        
+        const card = cardsData[currentIndex];
+        document.getElementById('question-text').textContent = card.question;
+        document.getElementById('opt-a').textContent = card.a;
+        document.getElementById('opt-b').textContent = card.b;
+        document.getElementById('opt-c').textContent = card.c;
+        document.getElementById('opt-d').textContent = card.d;
+        document.getElementById('current-num').textContent = currentIndex + 1;
+        
+        selectedAnswer = null;
+        isAnswered = false;
+        document.getElementById('submit-btn').disabled = true;
+        document.getElementById('submit-btn').style.display = 'block';
+        document.getElementById('feedback-box').classList.remove('show', 'correct-bg', 'wrong-bg');
+        document.getElementById('rating-area').classList.remove('show');
+        document.getElementById('next-btn').classList.remove('show');
+        
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.classList.remove('selected', 'correct', 'wrong', 'disabled');
+            opt.style.pointerEvents = 'auto'; // ✅ เปิดให้คลิกได้อีกครั้ง
+        });
+    }
+
+    function selectOption(answer) {
+        if (isAnswered) return;
+        selectedAnswer = answer;
+        document.getElementById('submit-btn').disabled = false;
+        
+        document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+        document.querySelector(`.option[data-opt="${answer}"]`).classList.add('selected');
+    }
+
+    function submitAnswer() {
+        if (!selectedAnswer || isAnswered) return;
+        isAnswered = true;
+        
+        const card = cardsData[currentIndex];
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.classList.add('disabled');
+            opt.style.pointerEvents = 'none'; // ปิดคลิกชั่วคราว
+        });
+        
+        const correctOpt = document.querySelector(`.option[data-opt="${card.correct}"]`);
+        correctOpt.classList.add('correct');
+        
+        const userOpt = document.querySelector(`.option[data-opt="${selectedAnswer}"]`);
+        const isCorrect = (selectedAnswer === card.correct);
+        
+        if (!isCorrect) userOpt.classList.add('wrong');
+        
+        document.getElementById('submit-btn').style.display = 'none';
+        
+        const feedback = document.getElementById('feedback-box');
+        feedback.classList.add('show');
+        
+        if (isCorrect) {
+            feedback.classList.add('correct-bg');
+            document.getElementById('feedback-title').textContent = '✅ ถูกต้อง!';
+            document.getElementById('feedback-text').textContent = 'ยอดเยี่ยมครับ!';
+            document.getElementById('rating-area').classList.add('show');
+        } else {
+            feedback.classList.add('wrong-bg');
+            document.getElementById('feedback-title').textContent = '❌ ตอบผิด';
+            const ansText = { 'A': 'ก', 'B': 'ข', 'C': 'ค', 'D': 'ง' }[card.correct];
+            document.getElementById('feedback-text').textContent = `คำตอบที่ถูกคือ: ${ansText}`;
+            document.getElementById('next-btn').classList.add('show');
+        }
+    }
+
+    function goNext(quality) {
+        const reviewId = cardsData[currentIndex].id;
+        
+        fetch(`/review/${reviewId}/check/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: `answer=${selectedAnswer}&quality=${quality}`
+        }).then(response => response.json())
+        .then(data => console.log('บันทึกสำเร็จ:', data))
+        .catch(err => console.error('Error:', err))
+        .finally(() => {
+            currentIndex++;
+            loadQuestion();
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('หน้าโหลดเสร็จ');
+        loadQuestion();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ deck.name }} - การ์ด{% endblock %}
+
+{% block content %}
+<h1>📋 {{ deck.name }}</h1>
+
+{% if cards %}
+    <p style="margin-bottom: 20px;">มีการ์ดทั้งหมด {{ cards|length }} ใบ</p>
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <a href="{% url 'review' deck.id %}" class="btn">▶ เริ่มทบทวนการ์ดชุดนี้</a>
+    </div>
+    
+    {% for card in cards %}
+    <div class="card">
+        <strong>คำถาม:</strong>
+        <p style="margin: 8px 0 15px 0; font-size: 16px;">{{ card.question }}</p>
+        <strong>คำตอบ:</strong>
+        <p style="margin-top: 8px; color: #48bb78;">{{ card.answer }}</p>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty">
+        <h3>ยังไม่มีการ์ดในชุดนี้</h3>
+        <p>ไปที่ <a href="/admin" style="color: #667eea;">ผู้ดูแลระบบ</a> เพื่อเพิ่มการ์ด</p>
+    </div>
+{% endif %}
+
+<p style="margin-top: 30px;"><a href="{% url 'deck_list' deck.subject.id %}" style="color: #667eea;">← กลับไปชุดการ์ด</a></p>
+{% endblock %}

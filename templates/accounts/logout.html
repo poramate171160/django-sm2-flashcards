@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}ออกจากระบบ - Flashcards{% endblock %}
+
+{% block content %}
+<style>
+    .auth-form {
+        max-width: 450px;
+        margin: 60px auto;
+        padding: 30px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .auth-form h2 {
+        color: #333;
+        margin-bottom: 15px;
+    }
+    .auth-form p {
+        color: #666;
+        margin-bottom: 25px;
+    }
+    .auth-form a {
+        display: inline-block;
+        padding: 10px 25px;
+        background: #6c5ce7;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+    }
+    .auth-form a:hover {
+        background: #5b4cdb;
+    }
+</style>
+
+<div class="auth-form">
+    <h2>👋 ออกจากระบบเรียบร้อยแล้ว</h2>
+    <p>ขอบคุณที่ใช้งานระบบนะครับ!</p>
+    <a href="{% url 'accounts:login' %}">→ กลับไปเข้าสู่ระบบ</a>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Flashcard - ระบบทบทวนบทเรียน{% endblock %}</title>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f4f8; min-height: 100vh; }
+        
+        /* แถบเมนูบนสุด */
+        nav { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 18px 40px; }
+        nav a { color: white; text-decoration: none; margin-right: 25px; font-size: 16px; font-weight: 500; }
+        nav a:hover { opacity: 0.8; }
+        
+        /* เนื้อหาหลัก */
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        h1 { color: #2d3748; margin-bottom: 30px; text-align: center; }
+        
+        /* กล่องเมนู/รายการ */
+        .card { background: white; border-radius: 12px; padding: 25px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .card a { text-decoration: none; color: #2d3748; font-size: 18px; font-weight: 500; }
+        .card p { color: #718096; margin-top: 8px; font-size: 14px; }
+        
+        /* ปุ่ม */
+        .btn { display: inline-block; padding: 12px 24px; background: #667eea; color: white; border-radius: 8px; text-decoration: none; font-weight: 500; border: none; cursor: pointer; }
+        .btn:hover { background: #5a6edb; }
+        
+        .empty { text-align: center; color: #718096; padding: 40px; }
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+                font-size: 16px;
+            }
+            nav {
+                flex-direction: column;
+                gap: 8px;
+                padding: 12px;
+            }
+            nav a {
+                width: 100%;
+                text-align: center;
+                padding: 10px;
+                margin-right: 0;
+            }
+            .container {
+                margin: 20px auto;
+                padding: 0 10px;
+            }
+            .card {
+                padding: 15px;
+                margin: 10px 0;
+            }
+            h1 {
+                font-size: 22px;
+                text-align: center;
+            }
+        }
+                /* ฟอร์มเข้าสู่ระบบ */
+        .auth-form {
+            max-width: 420px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2d3748;
+        }
+        .auth-form form p {
+            margin-bottom: 15px;
+        }
+        .auth-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .auth-form input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .auth-form button {
+            width: 100%;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .auth-form button:hover {
+            background: #5568d3;
+        }
+        .auth-form p {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+    <nav>
+    <a href="{% url 'home' %}">🏠 หน้าแรก</a>
+    <a href="{% url 'subject_list' %}">📚 วิชาทั้งหมด</a>
+    {% if user.is_authenticated %}
+        <span style="margin-left:auto;">👤 {{ user.username }}</span>
+        <a href="{% url 'accounts:logout' %}">🚪 ออกจากระบบ</a>
+    {% else %}
+        <a href="{% url 'accounts:login' %}">🔑 เข้าสู่ระบบ</a>
+        <a href="{% url 'accounts:register' %}">📝 สมัครสมาชิก</a>
+    {% endif %}
+</nav>
+
+
+
+    
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>
+ฏ
